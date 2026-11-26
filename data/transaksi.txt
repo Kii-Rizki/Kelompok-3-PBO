@@ -1,0 +1,2 @@
+id|idPenyewa|idBarang|lamaSewa|tanggalSewa|tanggalJatuhTempo|tanggalKembali|status|metode|totalSewa|biayaAdmin|denda
+TRX001|P004|B009|3|2026-11-23|2026-11-26|2026-11-27|SELESAI|QRIS|45000|315|20000

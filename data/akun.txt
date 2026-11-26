@@ -1,0 +1,6 @@
+id|nama|username|password|peran
+A001|Admin|admin|admin123|ADMIN
+P001|Andi|andi|andi123|PENYEWA
+P002|Sari|sari|sari123|PENYEWA
+P003|Budi|budi|budi123|PENYEWA
+P004|Virzi|virzi|virzi123|PENYEWA

@@ -1,0 +1,9 @@
+*.bat text eol=crlf
+*.sh text eol=lf
+*.java text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.puml text eol=lf
+*.dot text eol=lf
+*.png binary
+*.pdf binary
