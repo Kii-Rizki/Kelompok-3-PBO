@@ -8,6 +8,8 @@ serta memantau riwayat dan status pengajuan. Admin dapat mengelola barang, mener
 atau menolak transaksi, mengonfirmasi pengembalian, menghitung denda, dan menambah
 akun penyewa.
 
+Repository: https://github.com/Kii-Rizki/Kelompok-3-PBO
+
 ## Anggota
 
 | Nama | NPM | Jobdesk |
