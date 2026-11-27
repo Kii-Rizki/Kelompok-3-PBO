@@ -1,0 +1,157 @@
+digraph "ClassDiagramRentalCamping" {
+  graph [rankdir=LR, fontsize=11, fontname="Sans-Serif", splines=true,
+         bgcolor="white", nodesep=0.45, ranksep=0.7];
+  node [shape=record, fontname="Sans-Serif", fontsize=10, color="#1F4736",
+        style="rounded,filled", fillcolor="#F7F5EF"];
+  edge [fontname="Sans-Serif", fontsize=9, color="#5C6B62", arrowsize=0.8];
+
+  subgraph cluster_app {
+    label="app"; color="#94a3b8"; style="rounded,filled"; fillcolor="#ECEAE3";
+    aplikasi [label="{AplikasiRental|- daftarAkun : DaftarAkun\l- daftarBarang : DaftarBarang\l- daftarTransaksi : DaftarTransaksi\l- penyimpananData : PenyimpananData\l- akunAktif : Akun\l|+ login(username, password) : Akun\l+ logout() : void\l+ isiDataDemo() : int\l}"];
+  }
+
+  subgraph cluster_main {
+    label="main"; color="#94a3b8"; style="rounded,filled"; fillcolor="#ECEAE3";
+    main [label="{Main|+ main(args) : void\l}"];
+  }
+
+  subgraph cluster_model {
+    label="model"; color="#94a3b8"; style="rounded,filled"; fillcolor="#ECEAE3";
+    disimpan [shape=record, label="{«interface»\nDapatDisimpan|+ keBaris() : String\l}", fillcolor="#ede9fe"];
+    akun [label="{«abstract»\nAkun|- id : String\l- nama : String\l- username : String\l- password : String\l|+ login(username, password) : boolean\l+ getPeran() : String\l}"];
+    admin [label="{Admin|+ terimaTransaksi(t) : void\l+ tolakTransaksi(t) : void\l+ konfirmasiKembali(t, tanggal) : void\l+ tambahPenyewa(...) : Penyewa\l}"];
+    penyewa [label="{Penyewa|- keranjang : KeranjangSewa\l- riwayat : ArrayList~Transaksi~\l|+ buatTransaksi(hari, tanggal, metode) : Transaksi\l}"];
+    barang [label="{«abstract»\nBarang|- id : String\l- nama : String\l- tarifHarian : double\l- status : StatusBarang\l|+ hitungBiaya(hari) : double\l+ getTarifDenda() : double\l}"];
+    dasar [label="{PerlengkapanDasar|+ hitungBiaya(hari) : double\l}"];
+    masak [label="{PerlengkapanMasak|+ hitungBiaya(hari) : double\l}"];
+    pendakian [label="{PerlengkapanPendakian|+ hitungBiaya(hari) : double\l}"];
+    transaksi [label="{Transaksi|- id : String\l- penyewa : Penyewa\l- barang : ArrayList~Barang~\l- lamaSewa : int\l- tanggalSewa : LocalDate\l- tanggalJatuhTempo : LocalDate\l- tanggalKembali : LocalDate\l- status : StatusTransaksi\l- pembayaran : Pembayaran\l|+ hitungTotal() : double\l+ hitungDenda() : double\l+ hitungDenda(tanggalKembali) : double\l}"];
+    invoice [label="{Invoice|- transaksi : Transaksi\l- total : double\l- denda : double\l|+ keString() : String\l}"];
+    statusbarang [shape=record, label="{«enum»\nStatusBarang|TERSEDIA\lDISEWA\l}", fillcolor="#fef3c7"];
+    statustrx [shape=record, label="{«enum»\nStatusTransaksi|MENUNGGU\lDISEWA\lDITOLAK\lSELESAI\l}", fillcolor="#fef3c7"];
+  }
+
+  subgraph cluster_pembayaran {
+    label="pembayaran"; color="#94a3b8"; style="rounded,filled"; fillcolor="#ECEAE3";
+    bayar [shape=record, label="{«interface»\nPembayaran|+ getNama() : String\l+ getKeterangan() : String\l+ hitungBiayaAdmin(total) : double\l+ prosesPembayaran(total) : String\l}", fillcolor="#ede9fe"];
+    transfer [label="{TransferBank|- BIAYA_ADMIN_FLAT = 2500\l}"];
+    qris [label="{Qris|- PERSEN_ADMIN = 0.007\l}"];
+    tunai [label="{Tunai|+ hitungBiayaAdmin(total) = 0\l}"];
+  }
+
+  subgraph cluster_service {
+    label="service"; color="#94a3b8"; style="rounded,filled"; fillcolor="#ECEAE3";
+    da [shape=record, label="{DaftarAkun|- akun : Map~String,Akun~\l|+ tambahAkun(a) : void\l+ cariById(id) : Akun\l}"];
+    db [shape=record, label="{DaftarBarang|- barang : ArrayList~Barang~\l|+ tambahBarang(b) : void\l+ editBarang(id, nama, tarif) : void\l+ hapusBarang(id) : void\l+ getBarangTersedia() : List~Barang~\l}"];
+    dt [shape=record, label="{DaftarTransaksi|- transaksi : ArrayList~Transaksi~\l|+ tambahTransaksi(t) : void\l+ getByStatus(s) : List~Transaksi~\l}"];
+    keranjang [shape=record, label="{KeranjangSewa|- barang : ArrayList~Barang~\l|+ tambahBarang(b) : void\l+ hapusBarang(id) : void\l+ kosongkan() : void\l}"];
+    simpan [shape=record, label="{PenyimpananData|- folderData : String\l|+ muatSemua() : void\l+ simpanSemua() : void\l+ getPesan() : List~String~\l}"];
+    dataawal [shape=record, label="{DataAwal|+ buatDataAwal(da, db) : void\l}"];
+  }
+
+  subgraph cluster_exception {
+    label="exception"; color="#94a3b8"; style="rounded,filled"; fillcolor="#ECEAE3";
+    rentalex [shape=record, label="{«abstract»\nRentalException}", fillcolor="#fee2e2"];
+    loginex [shape=record, label="{LoginGagalException}", fillcolor="#fee2e2"];
+    inputex [shape=record, label="{InputTidakValidException}", fillcolor="#fee2e2"];
+    btid [shape=record, label="{BarangTidakDitemukanException}", fillcolor="#fee2e2"];
+    btidavail [shape=record, label="{BarangTidakTersediaException}", fillcolor="#fee2e2"];
+  }
+
+  subgraph cluster_ui {
+    label="ui"; color="#94a3b8"; style="rounded,filled"; fillcolor="#ECEAE3";
+    refresh [shape=record, label="{«interface»\nRefreshable|+ muatUlang() : void\l}", fillcolor="#ede9fe"];
+    dashboard [shape=record, label="{DashboardPanel|- nilai : JLabel[6]\l+ muatUlang() : void\l}"];
+    pencarian [shape=record, label="{PencarianTabel|- field : JTextField\l- filter : JComboBox\l- labelKosong : JLabel\l+ panel(label) : JPanel\l+ setLabelKosong(label) : void\l}"];
+    gambar [shape=record, label="{Gambar|+ logo(ukuran) : ImageIcon\l+ ilustrasiLogin() : ImageIcon\l+ kategori(nama) : ImageIcon\l+ emptyState() : ImageIcon\l+ rendererKategori() : TableCellRenderer\l}", fillcolor="#dcfce7"];
+    uiutil [shape=record, label="{UiUtil|+ labelKosong(teks) : JLabel\l}"];
+    loginframe [shape=record, label="{LoginFrame|- aplikasi : AplikasiRental\l+ prosesLogin() : void\l}"];
+    mainframe [shape=record, label="{MainFrame|- aplikasi : AplikasiRental\l- konten : JPanel (CardLayout)\l+ tampilkanHalaman(kunci) : void\l}"];
+    katalog [shape=record, label="{KatalogPanel}"];
+    keranjangpanel [shape=record, label="{KeranjangPanel}"];
+    riwayat [shape=record, label="{RiwayatPanel}"];
+    barangpanel [shape=record, label="{BarangPanel}"];
+    transaksipanel [shape=record, label="{TransaksiPanel}"];
+    pengembalian [shape=record, label="{PengembalianPanel}"];
+    penyewapanel [shape=record, label="{PenyewaPanel}"];
+    invoicedialog [shape=record, label="{InvoiceDialog}"];
+    tema [shape=record, label="{Tema (konstanta & helper UI)}"];
+  }
+
+  main -> aplikasi [label="membuat"];
+  main -> loginframe [label="menampilkan"];
+  loginframe -> aplikasi [label="login()"];
+  loginframe -> mainframe [label="membuka"];
+  mainframe -> aplikasi;
+  aplikasi -> da [dir=back, label="daftarAkun"];
+  aplikasi -> db [dir=back, label="daftarBarang"];
+  aplikasi -> dt [dir=back, label="daftarTransaksi"];
+  aplikasi -> simpan [dir=back, label="penyimpananData"];
+  aplikasi -> akun [dir=back, label="akunAktif"];
+
+  akun -> admin [arrowhead=empty];
+  akun -> penyewa [arrowhead=empty];
+  barang -> dasar [arrowhead=empty];
+  barang -> masak [arrowhead=empty];
+  barang -> pendakian [arrowhead=empty];
+  bayar -> transfer [arrowhead=empty];
+  bayar -> qris [arrowhead=empty];
+  bayar -> tunai [arrowhead=empty];
+  rentalex -> loginex [arrowhead=empty];
+  rentalex -> inputex [arrowhead=empty];
+  rentalex -> btid [arrowhead=empty];
+  rentalex -> btidavail [arrowhead=empty];
+
+  refresh -> dashboard [arrowhead=empty];
+  refresh -> katalog [arrowhead=empty];
+  refresh -> keranjangpanel [arrowhead=empty];
+  refresh -> riwayat [arrowhead=empty];
+  refresh -> barangpanel [arrowhead=empty];
+  refresh -> transaksipanel [arrowhead=empty];
+  refresh -> pengembalian [arrowhead=empty];
+  refresh -> penyewapanel [arrowhead=empty];
+  mainframe -> refresh [label="memanggil muatUlang()"];
+  mainframe -> dashboard;
+  mainframe -> katalog;
+  mainframe -> keranjangpanel;
+  mainframe -> riwayat;
+  mainframe -> barangpanel;
+  mainframe -> transaksipanel;
+  mainframe -> pengembalian;
+  mainframe -> penyewapanel;
+  katalog -> pencarian [style=dashed, label="filter tabel"];
+  barangpanel -> pencarian [style=dashed, label="filter tabel"];
+  transaksipanel -> pencarian [style=dashed, label="filter tabel"];
+  loginframe -> gambar [style=dashed, label="logo/ilustrasi"];
+  mainframe -> gambar [style=dashed, label="logo"];
+  katalog -> gambar [style=dashed, label="ikon kategori"];
+  barangpanel -> gambar [style=dashed, label="ikon kategori"];
+  katalog -> uiutil [style=dashed, label="empty state"];
+  barangpanel -> uiutil [style=dashed, label="empty state"];
+  katalog -> invoicedialog [style=dashed];
+  keranjangpanel -> invoicedialog [label="invoice", style=dashed];
+  riwayat -> invoicedialog [style=dashed];
+  transaksipanel -> invoicedialog [style=dashed];
+  pengembalian -> invoicedialog [style=dashed];
+
+  barang -> disimpan [arrowhead=empty, label="«implement»"];
+  transaksi -> disimpan [arrowhead=empty, label="«implement»"];
+  transaksi -> barang [label="berisi *", headlabel="1..*"];
+  transaksi -> penyewa [label="milik"];
+  transaksi -> bayar [label="memakai"];
+  transaksi -> statustrx [label="status"];
+  transaksi -> invoice [dir=back, label="invoice"];
+  barang -> statusbarang [label="status"];
+  penyewa -> keranjang [label="keranjang *"];
+  penyewa -> transaksi [label="riwayat *"];
+  admin -> db [label="mengelola"];
+  admin -> dt [label="memproses"];
+  da -> akun [label="o"];
+  db -> barang [label="o"];
+  dt -> transaksi [label="o"];
+  keranjang -> barang [label="o"];
+  simpan -> da [style=dashed, label="memuat"];
+  simpan -> db [style=dashed, label="memuat"];
+  simpan -> dt [style=dashed, label="memuat"];
+  simpan -> dataawal [style=dashed, label="data awal"];
+}

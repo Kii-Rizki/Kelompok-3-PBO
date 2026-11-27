@@ -1,0 +1,197 @@
+@startuml
+title Class Diagram - Sistem Rental Alat Camping (GUI)
+
+package com.kelompok3.rentalcamping.app {
+  class AplikasiRental {
+    - daftarAkun : DaftarAkun
+    - daftarBarang : DaftarBarang
+    - daftarTransaksi : DaftarTransaksi
+    - penyimpananData : PenyimpananData
+    - akunAktif : Akun
+    + login(username, password) : Akun
+    + logout() : void
+    + isiDataDemo() : int
+  }
+}
+
+package com.kelompok3.rentalcamping.main {
+  class Main {
+    + main(args) : void
+  }
+}
+
+package com.kelompok3.rentalcamping.model {
+  interface DapatDisimpan {
+    + keBaris() : String
+  }
+
+  abstract class Akun {
+    - id : String
+    - nama : String
+    - username : String
+    - password : String
+    + login(username, password) : boolean
+    + getPeran() : String
+  }
+
+  class Admin extends Akun {
+    + terimaTransaksi(t) : void
+    + tolakTransaksi(t) : void
+    + konfirmasiKembali(t, tanggal) : void
+    + tambahPenyewa(nama, user, pass) : Penyewa
+  }
+
+  class Penyewa extends Akun {
+    - keranjang : KeranjangSewa
+    - riwayat : ArrayList<Transaksi>
+    + buatTransaksi(hari, tanggal, metode) : Transaksi
+  }
+
+  abstract class Barang implements DapatDisimpan {
+    - id : String
+    - nama : String
+    - tarifHarian : double
+    - status : StatusBarang
+    + hitungBiaya(hari) : double
+    + getTarifDenda() : double
+  }
+
+  class PerlengkapanDasar extends Barang
+  class PerlengkapanMasak extends Barang
+  class PerlengkapanPendakian extends Barang
+
+  enum StatusBarang { TERSEDIA, DISEWA }
+  enum StatusTransaksi { MENUNGGU, DISEWA, DITOLAK, SELESAI }
+
+  class Transaksi implements DapatDisimpan {
+    - id : String
+    - lamaSewa : int
+    - tanggalSewa : LocalDate
+    - status : StatusTransaksi
+    + hitungTotal() : double
+    + hitungDenda() : double
+    + hitungDenda(tanggalKembali) : double
+  }
+
+  class Invoice {
+    - transaksi : Transaksi
+    + keString() : String
+  }
+}
+
+package com.kelompok3.rentalcamping.pembayaran {
+  interface Pembayaran {
+    + getNama() : String
+    + getKeterangan() : String
+    + hitungBiayaAdmin(total) : double
+    + prosesPembayaran(total) : String
+  }
+  class TransferBank implements Pembayaran
+  class Qris implements Pembayaran
+  class Tunai implements Pembayaran
+}
+
+package com.kelompok3.rentalcamping.service {
+  class DaftarAkun
+  class DaftarBarang
+  class DaftarTransaksi
+  class KeranjangSewa
+  class PenyimpananData
+}
+
+package com.kelompok3.rentalcamping.exception {
+  abstract class RentalException
+  class LoginGagalException extends RentalException
+  class InputTidakValidException extends RentalException
+  class BarangTidakDitemukanException extends RentalException
+  class BarangTidakTersediaException extends RentalException
+}
+
+package com.kelompok3.rentalcamping.ui {
+  interface Refreshable {
+    + muatUlang() : void
+  }
+  class DashboardPanel implements Refreshable {
+    - nilai : JLabel[6]
+    + muatUlang() : void
+  }
+  class PencarianTabel {
+    - field : JTextField
+    - filter : JComboBox
+    - labelKosong : JLabel
+    + panel(label) : JPanel
+    + setLabelKosong(label) : void
+  }
+  class Gambar {
+    + logo(ukuran) : ImageIcon
+    + ilustrasiLogin() : ImageIcon
+    + kategori(nama) : ImageIcon
+    + emptyState() : ImageIcon
+    + rendererKategori() : TableCellRenderer
+  }
+  class UiUtil {
+    + labelKosong(teks) : JLabel
+  }
+  class LoginFrame
+  class MainFrame
+  class KatalogPanel implements Refreshable
+  class KeranjangPanel implements Refreshable
+  class RiwayatPanel implements Refreshable
+  class BarangPanel implements Refreshable
+  class TransaksiPanel implements Refreshable
+  class PengembalianPanel implements Refreshable
+  class PenyewaPanel implements Refreshable
+  class InvoiceDialog
+  class Tema
+}
+
+Main ..> AplikasiRental : membuat
+Main ..> LoginFrame : menampilkan
+AplikasiRental --> DaftarAkun
+AplikasiRental --> DaftarBarang
+AplikasiRental --> DaftarTransaksi
+AplikasiRental --> PenyimpananData
+AplikasiRental --> Akun : akunAktif
+LoginFrame ..> AplikasiRental : login
+LoginFrame ..> MainFrame : membuka
+MainFrame --> AplikasiRental
+MainFrame --> Refreshable
+MainFrame --> DashboardPanel
+KatalogPanel ..> PencarianTabel : filter tabel
+BarangPanel ..> PencarianTabel : filter tabel
+TransaksiPanel ..> PencarianTabel : filter tabel
+LoginFrame ..> Gambar : logo/ilustrasi
+MainFrame ..> Gambar : logo
+KatalogPanel ..> Gambar : ikon kategori
+BarangPanel ..> Gambar : ikon kategori
+KatalogPanel ..> UiUtil : empty state
+BarangPanel ..> UiUtil : empty state
+
+Akun <|-- Admin
+Akun <|-- Penyewa
+Barang <|-- PerlengkapanDasar
+Barang <|-- PerlengkapanMasak
+Barang <|-- PerlengkapanPendakian
+Pembayaran <|.. TransferBank
+Pembayaran <|.. Qris
+Pembayaran <|.. Tunai
+
+DaftarAkun o-- Akun
+DaftarBarang o-- Barang
+DaftarTransaksi o-- Transaksi
+KeranjangSewa o-- Barang
+Penyewa *-- KeranjangSewa
+Penyewa o-- Transaksi : riwayat
+Transaksi o-- Barang
+Transaksi o-- Penyewa
+Transaksi o-- Pembayaran
+Transaksi --> StatusTransaksi
+Barang --> StatusBarang
+Invoice o-- Transaksi
+PenyimpananData ..> DapatDisimpan
+RentalException <|-- LoginGagalException
+RentalException <|-- InputTidakValidException
+RentalException <|-- BarangTidakDitemukanException
+RentalException <|-- BarangTidakTersediaException
+
+@enduml
