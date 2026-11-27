@@ -50,6 +50,9 @@ Invoice dapat dilihat dan dicetak dari tabel transaksi/riwayat:
 ## Menjalankan aplikasi
 
 Butuh JDK 17 atau lebih baru. Aplikasi ini berjalan di Linux, macOS, dan Windows.
+Skrip build mengompilasi dengan `--release 17`, sehingga hasil build tetap bisa
+dijalankan di JDK 17 sampai versi terbaru (diuji di JDK 17, 21, dan 26). Jika
+`javac` yang terpasang terlalu lama, skrip berhenti dengan pesan yang jelas.
 
 ### Linux / macOS
 
@@ -58,10 +61,10 @@ Butuh JDK 17 atau lebih baru. Aplikasi ini berjalan di Linux, macOS, dan Windows
 ./run.sh     # jalankan GUI
 ```
 
-Tanpa skrip:
+Tanpa skrip (butuh `sources.txt` yang dibuat otomatis oleh `build.sh`):
 
 ```bash
-javac -encoding UTF-8 -d out @sources.txt
+javac --release 17 -encoding UTF-8 -d out @sources.txt
 _JAVA_AWT_WM_NONREPARENTING=1 java -cp out com.kelompok3.rentalcamping.main.Main
 ```
 
@@ -72,10 +75,10 @@ build.bat    :: kompilasi, salin resources\, dan generate Javadoc
 run.bat      :: jalankan GUI
 ```
 
-Tanpa skrip (Command Prompt):
+Tanpa skrip (Command Prompt; butuh `sources.txt` dari `build.bat`):
 
 ```bat
-javac -encoding UTF-8 -d out @sources.txt
+javac --release 17 -encoding UTF-8 -d out @sources.txt
 java -cp out com.kelompok3.rentalcamping.main.Main
 ```
 
@@ -150,3 +153,18 @@ src/com/kelompok3/rentalcamping/
   transaksi, indeks, serta pengecekan data demo. Navigasi panel memakai `CardLayout`.
 - **Exception**: `RentalException` dan turunannya dipakai untuk validasi login,
   barang, input, dan ketersediaan; GUI menampilkannya lewat dialog.
+
+## Troubleshooting
+
+- **`Invalid filename: C:Kuliah...` saat build** — `sources.txt` berisi path
+  dengan `\`, dan parser `@argfile` javac memperlakukan `\` sebagai escape.
+  Skrip build sudah menulis path dengan `/`; jangan diubah kembali. Hapus
+  `sources.txt` lalu jalankan ulang skrip build.
+- **`UnsupportedClassVersionError`** — class file dikompilasi dengan JDK yang
+  lebih baru daripada JDK yang dipakai menjalankan. Skrip build sudah memakai
+  `--release 17`, jadi cukup build dan run dengan skrip yang sama.
+- **`release version 17 not supported`** — JDK terlalu lama; pasang JDK 17+.
+
+Build juga dicek otomatis oleh GitHub Actions (`.github/workflows/build.yml`)
+di JDK 17, 21, dan 26 pada Linux dan Windows, termasuk verifikasi bahwa hasil
+kompilasi tetap bertarget Java 17.
